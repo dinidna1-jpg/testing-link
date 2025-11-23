@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Koordinat Trapesium</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: inline-block;
+            width: 200px;
+            font-weight: bold;
+        }
+        input {
+            width: 100px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .results {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            white-space: pre-line;
+        }
+        canvas {
+            border: 1px solid #ddd;
+            margin-top: 20px;
+            background-color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Kalkulator Koordinat Trapesium</h1>
+        
+        <div class="input-group">
+            <label>Titik Awal X:</label>
+            <input type="number" id="x" value="0" step="0.1">
+        </div>
+        
+        <div class="input-group">
+            <label>Titik Awal Y:</label>
+            <input type="number" id="y" value="0" step="0.1">
+        </div>
+        
+        <div class="input-group">
+            <label>Panjang Sisi Sejajar 1:</label>
+            <input type="number" id="sisi1" value="100" step="0.1">
+        </div>
+        
+        <div class="input-group">
+            <label>Panjang Sisi Sejajar 2:</label>
+            <input type="number" id="sisi2" value="60" step="0.1">
+        </div>
+        
+        <div class="input-group">
+            <label>Tinggi:</label>
+            <input type="number" id="tinggi" value="80" step="0.1">
+        </div>
+        
+        <div class="input-group">
+            <label>Sudut (derajat):</label>
+            <input type="number" id="sudut" value="0" step="0.1">
+        </div>
+        
+        <button onclick="hitungKoordinat()">Hitung Koordinat</button>
+        <button onclick="resetForm()">Reset</button>
+        
+        <div class="results" id="results">
+            Hasil akan ditampilkan di sini...
+        </div>
+        
+        <canvas id="canvas" width="400" height="300"></canvas>
+    </div>
+
+    <script>
+        function hitungKoordinat() {
+            // Get input values
+            const x0 = parseFloat(document.getElementById('x').value);
+            const y0 = parseFloat(document.getElementById('y').value);
+            const sisi1 = parseFloat(document.getElementById('sisi1').value);
+            const sisi2 = parseFloat(document.getElementById('sisi2').value);
+            const tinggi = parseFloat(document.getElementById('tinggi').value);
+            const sudut = parseFloat(document.getElementById('sudut').value);
+            
+            // Convert angle to radians
+            const sudutRad = sudut * Math.PI / 180;
+            
+            // Calculate coordinates
+            // Titik A (start point)
+            const A = { x: x0, y: y0 };
+            
+            // Titik B (sisi sejajar 1)
+            const B = {
+                x: x0 + sisi1 * Math.cos(sudutRad),
+                y: y0 + sisi1 * Math.sin(sudutRad)
+            };
+            
+            // Titik C (sisi miring)
+            const C = {
+                x: B.x - sisi2 * Math.cos(sudutRad) + tinggi * Math.cos(sudutRad + Math.PI/2),
+                y: B.y - sisi2 * Math.sin(sudutRad) + tinggi * Math.sin(sudutRad + Math.PI/2)
+            };
+            
+            // Titik D (sisi sejajar 2)
+            const D = {
+                x: x0 + tinggi * Math.cos(sudutRad + Math.PI/2),
+                y: y0 + tinggi * Math.sin(sudutRad + Math.PI/2)
+            };
+            
+            // Display results
+            tampilkanHasil(A, B, C, D);
+            gambarTrapesium(A, B, C, D);
+        }
+        
+        function tampilkanHasil(A, B, C, D) {
+            const panjangAB = Math.sqrt((B.x - A.x)**2 + (B.y - A.y)**2);
+            const panjangBC = Math.sqrt((C.x - B.x)**2 + (C.y - B.y)**2);
+            const panjangCD = Math.sqrt((D.x - C.x)**2 + (D.y - C.y)**2);
+            const panjangDA = Math.sqrt((A.x - D.x)**2 + (A.y - D.y)**2);
+            
+            const hasil = `Koordinat Trapesium:
+Titik A: (${A.x.toFixed(2)}, ${A.y.toFixed(2)})
+Titik B: (${B.x.toFixed(2)}, ${B.y.toFixed(2)})
+Titik C: (${C.x.toFixed(2)}, ${C.y.toFixed(2)})
+Titik D: (${D.x.toFixed(2)}, ${D.y.toFixed(2)})
+
+Panjang Sisi:
+AB: ${panjangAB.toFixed(2)}
+BC: ${panjangBC.toFixed(2)}
+CD: ${panjangCD.toFixed(2)}
+DA: ${panjangDA.toFixed(2)}`;
+            
+            document.getElementById('results').textContent = hasil;
+        }
+        
+        function gambarTrapesium(A, B, C, D) {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Scale and offset for better visualization
+            const scale = 2;
+            const offsetX = 50;
+            const offsetY = 150;
+            
+            // Convert coordinates for canvas
+            const points = [
+                { x: A.x * scale + offsetX, y: -A.y * scale + offsetY },
+                { x: B.x * scale + offsetX, y: -B.y * scale + offsetY },
+                { x: C.x * scale + offsetX, y: -C.y * scale + offsetY },
+                { x: D.x * scale + offsetX, y: -D.y * scale + offsetY }
+            ];
+            
+            // Draw trapezoid
+            ctx.fillStyle = 'lightblue';
+            ctx.strokeStyle = 'black';
+            ctx.lineWidth = 2;
+            
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            for (let i = 1; i < points.length; i++) {
+                ctx.lineTo(points[i].x, points[i].y);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            
+            // Draw points and labels
+            const labels = ['A', 'B', 'C', 'D'];
+            points.forEach((point, index) => {
+                ctx.fillStyle = 'red';
+                ctx.beginPath();
+                ctx.arc(point.x, point.y, 3, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                ctx.fillStyle = 'black';
+                ctx.font = 'bold 12px Arial';
+                ctx.fillText(labels[index], point.x + 8, point.y + 8);
+            });
+        }
+        
+        function resetForm() {
+            document.getElementById('x').value = '0';
+            document.getElementById('y').value = '0';
+            document.getElementById('sisi1').value = '100';
+            document.getElementById('sisi2').value = '60';
+            document.getElementById('tinggi').value = '80';
+            document.getElementById('sudut').value = '0';
+            document.getElementById('results').textContent = 'Hasil akan ditampilkan di sini...';
+            
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        
+        // Initialize
+        window.onload = function() {
+            hitungKoordinat();
+        };
+    </script>
+</body>
+</html>
